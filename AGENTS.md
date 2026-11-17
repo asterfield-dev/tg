@@ -4,7 +4,7 @@ Keep tg small, dependency-free, and true to the Telegram protocol only.
 
 ## Project Shape
 
-- One Go module, `github.com/FreshLabDev/tg`, package `tg`.
+- One Go module, `github.com/asterfield-dev/tg`, package `tg`.
 - Standard library only. The `require` block stays empty — no logging,
   metrics, or HTTP library ever enters it.
 - Consumers today: voicy, makeitMD, branchy, searchy.

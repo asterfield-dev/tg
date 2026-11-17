@@ -90,11 +90,11 @@ func TestEphemeralTextSuppressesLinkPreviewsLikeEveryOtherSend(t *testing.T) {
 		call func(*Client) error
 	}{
 		{"send", func(c *Client) error {
-			_, err := c.SendEphemeralMessage(context.Background(), 1, 2, 3, `see <a href="https://github.com/FreshLabDev/tg">the source</a>`, nil)
+			_, err := c.SendEphemeralMessage(context.Background(), 1, 2, 3, `see <a href="https://github.com/asterfield-dev/tg">the source</a>`, nil)
 			return err
 		}},
 		{"edit", func(c *Client) error {
-			return c.EditEphemeralMessageText(context.Background(), 1, 2, 3, `see <a href="https://github.com/FreshLabDev/tg">the source</a>`, nil)
+			return c.EditEphemeralMessageText(context.Background(), 1, 2, 3, `see <a href="https://github.com/asterfield-dev/tg">the source</a>`, nil)
 		}},
 	} {
 		t.Run(test.name, func(t *testing.T) {

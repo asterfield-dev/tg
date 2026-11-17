@@ -6,7 +6,7 @@ branchy, then searchy. One bot per release.
 ## 1. Depend on it
 
 ```sh
-go get github.com/FreshLabDev/tg@v0.0.1-alpha.1
+go get github.com/asterfield-dev/tg@v0.0.1-alpha.1
 ```
 
 The module is public, so no `GOPRIVATE` is needed.
@@ -60,5 +60,5 @@ stay each bot's own choice.
 
 `internal/telegram` goes away entirely, tests included — the equivalents live
 in the module. Add a line to the bot's AGENTS.md so it does not come back:
-*Telegram goes through `github.com/FreshLabDev/tg`; we do not keep a private
+*Telegram goes through `github.com/asterfield-dev/tg`; we do not keep a private
 HTTP client.*

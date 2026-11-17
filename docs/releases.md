@@ -119,7 +119,7 @@ moved and none of them broke.
 After tagging, a consumer picks it up with:
 
 ```sh
-go get github.com/FreshLabDev/tg@<tag>
+go get github.com/asterfield-dev/tg@<tag>
 go mod tidy
 ```
 

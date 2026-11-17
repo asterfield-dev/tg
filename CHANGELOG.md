@@ -13,6 +13,20 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 Use this section for changes that are merged but not released yet.
 
+## v0.4.0-alpha.2 - 2026-11-17
+
+The module moved with the organization: it is now
+`github.com/asterfield-dev/tg`. The code is the same as v0.4.0-alpha.1.
+
+### Breaking
+
+- **The module path is `github.com/asterfield-dev/tg`.** The FreshLabDev
+  organization on GitHub was renamed to asterfield-dev. To take this or any
+  later version, change the `require` line in `go.mod` and every import from
+  `github.com/FreshLabDev/tg` to `github.com/asterfield-dev/tg`. Versions up to
+  v0.4.0-alpha.1 keep the old path and still download from the Go module
+  proxy, so a bot that does not upgrade keeps building.
+
 ## v0.4.0-alpha.1 - 2026-11-09
 
 Bot API 10.4: widgets, and ephemeral replies to a button press without

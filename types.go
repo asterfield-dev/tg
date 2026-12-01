@@ -468,8 +468,9 @@ type InlineKeyboardMarkup struct {
 }
 
 // InlineKeyboardButton is one button. The Bot API wants exactly one action on
-// it: CallbackData, URL, WebApp, LoginURL, CopyText,
-// SwitchInlineQueryCurrentChat or Disabled. This package does not check that.
+// it: CallbackData, URL, WebApp, LoginURL, CopyText, SwitchInlineQuery,
+// SwitchInlineQueryCurrentChat, SwitchInlineQueryChosenChat or Disabled. This
+// package does not check that.
 type InlineKeyboardButton struct {
 	Text         string `json:"text"`
 	CallbackData string `json:"callback_data,omitempty"`
@@ -485,11 +486,21 @@ type InlineKeyboardButton struct {
 	LoginURL *LoginURL `json:"login_url,omitempty"`
 	// CopyText puts a text on the user's clipboard when the button is tapped.
 	CopyText *CopyTextButton `json:"copy_text,omitempty"`
+	// SwitchInlineQuery asks the user to pick one of their chats, opens it and
+	// types the bot's username and this string in the input field. It is a
+	// pointer for the same reason as SwitchInlineQueryCurrentChat: the empty
+	// string, "just the username", is a useful value. The Bot API does not
+	// support it in a channel's direct messages chat or in a message sent on
+	// behalf of a business account.
+	SwitchInlineQuery *string `json:"switch_inline_query,omitempty"`
 	// SwitchInlineQueryCurrentChat opens inline mode in the chat the button is
 	// in, with this string already typed. It is a pointer because the empty
 	// string is the useful value -- "open inline search with nothing typed" --
 	// and omitempty would drop exactly that.
 	SwitchInlineQueryCurrentChat *string `json:"switch_inline_query_current_chat,omitempty"`
+	// SwitchInlineQueryChosenChat is SwitchInlineQuery with the chat picker
+	// limited to the kinds of chat it allows. The same Bot API limits apply.
+	SwitchInlineQueryChosenChat *SwitchInlineQueryChosenChat `json:"switch_inline_query_chosen_chat,omitempty"`
 	// Style colors the button (Bot API 9.4+). Clients older than 2026-02-09
 	// render it as a normal button, so it degrades gracefully.
 	Style string `json:"style,omitempty"`
@@ -523,6 +534,22 @@ type LoginURL struct {
 type CopyTextButton struct {
 	// Text is what is copied, 1 to 256 characters.
 	Text string `json:"text"`
+}
+
+// SwitchInlineQueryChosenChat is the parameter of a button that opens inline
+// mode in a chat the user picks from the kinds allowed here.
+type SwitchInlineQueryChosenChat struct {
+	// Query is typed after the bot's username. Empty types the username alone,
+	// which is the same as leaving the field out, so a plain string will do.
+	Query string `json:"query,omitempty"`
+	// AllowUserChats offers private chats with users.
+	AllowUserChats bool `json:"allow_user_chats,omitempty"`
+	// AllowBotChats offers private chats with bots.
+	AllowBotChats bool `json:"allow_bot_chats,omitempty"`
+	// AllowGroupChats offers groups and supergroups.
+	AllowGroupChats bool `json:"allow_group_chats,omitempty"`
+	// AllowChannelChats offers channels.
+	AllowChannelChats bool `json:"allow_channel_chats,omitempty"`
 }
 
 // MenuButton is the button next to the input field in a private chat with the

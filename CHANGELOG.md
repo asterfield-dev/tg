@@ -13,6 +13,22 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 Use this section for changes that are merged but not released yet.
 
+## v0.4.0-alpha.3 - 2026-12-01
+
+### Added
+
+- **Buttons that open inline mode in another chat.** `InlineKeyboardButton`
+  gained `SwitchInlineQuery` and `SwitchInlineQueryChosenChat`
+  (`SwitchInlineQueryChosenChat`, with `Query` and `AllowUserChats`,
+  `AllowBotChats`, `AllowGroupChats`, `AllowChannelChats`). Both ask the user
+  to pick a chat and type the bot's username and the query there; the second
+  limits the picker to the allowed kinds of chat. A bot no longer needs its own
+  keyboard type for a "send to a friend" button. `SwitchInlineQuery` is a
+  pointer, like `SwitchInlineQueryCurrentChat`, because its empty value, the
+  username alone, is the one such a button usually wants. These fields are not
+  new to the Bot API, so `BotAPI` stays `"10.4"`. Nothing that compiled before
+  stops compiling.
+
 ## v0.4.0-alpha.2 - 2026-11-17
 
 The module moved with the organization: it is now

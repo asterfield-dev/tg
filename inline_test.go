@@ -169,6 +169,57 @@ func TestSwitchInlineQueryCurrentChatSurvivesItsEmptyValue(t *testing.T) {
 	}
 }
 
+// The chat picker button has the same empty value: "send to a friend" types
+// only the bot's username in the chat the user picks.
+func TestSwitchInlineQuerySurvivesItsEmptyValue(t *testing.T) {
+	empty, query := "", "cat in a hat"
+	markup := InlineKeyboardMarkup{InlineKeyboard: [][]InlineKeyboardButton{
+		{{Text: "Send to a friend", SwitchInlineQuery: &empty}},
+		{{Text: "Try it", SwitchInlineQuery: &query}},
+	}}
+	raw, err := json.Marshal(markup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = `{"inline_keyboard":[` +
+		`[{"text":"Send to a friend","switch_inline_query":""}],` +
+		`[{"text":"Try it","switch_inline_query":"cat in a hat"}]]}`
+	if string(raw) != want {
+		t.Fatalf("keyboard\n got %s\nwant %s", raw, want)
+	}
+}
+
+// A chosen-chat button carries only the chat kinds it allows, and an empty
+// query is left out: Telegram reads a missing query as an empty one.
+func TestSwitchInlineQueryChosenChatMarshalsOnlyWhatIsSet(t *testing.T) {
+	markup := InlineKeyboardMarkup{InlineKeyboard: [][]InlineKeyboardButton{
+		{{Text: "Share", SwitchInlineQueryChosenChat: &SwitchInlineQueryChosenChat{
+			Query: "cat", AllowUserChats: true, AllowBotChats: true,
+			AllowGroupChats: true, AllowChannelChats: true,
+		}}},
+		{{Text: "Send to a friend", SwitchInlineQueryChosenChat: &SwitchInlineQueryChosenChat{AllowUserChats: true}}},
+	}}
+	raw, err := json.Marshal(markup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = `{"inline_keyboard":[` +
+		`[{"text":"Share","switch_inline_query_chosen_chat":{"query":"cat","allow_user_chats":true,"allow_bot_chats":true,"allow_group_chats":true,"allow_channel_chats":true}}],` +
+		`[{"text":"Send to a friend","switch_inline_query_chosen_chat":{"allow_user_chats":true}}]]}`
+	if string(raw) != want {
+		t.Fatalf("keyboard\n got %s\nwant %s", raw, want)
+	}
+
+	var decoded InlineKeyboardMarkup
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	chosen := decoded.InlineKeyboard[0][0].SwitchInlineQueryChosenChat
+	if chosen == nil || chosen.Query != "cat" || !chosen.AllowUserChats || !chosen.AllowBotChats || !chosen.AllowGroupChats || !chosen.AllowChannelChats {
+		t.Fatalf("decoded = %#v", chosen)
+	}
+}
+
 func TestAnswerCallbackQueryURLOpensALinkWithoutAToast(t *testing.T) {
 	handler, method, body := capture(t, `{"ok":true,"result":true}`)
 	c, _ := newTestClient(t, handler)

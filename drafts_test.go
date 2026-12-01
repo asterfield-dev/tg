@@ -90,3 +90,22 @@ func TestAStopOnADraftDecodes(t *testing.T) {
 		t.Fatalf("update = %+v", s)
 	}
 }
+
+// A 10.4 server sends draft_id as a string, 10.5 as a number; both decode,
+// and a draft_id that is no number fails the update.
+func TestADraftIDDecodesFromAStringToo(t *testing.T) {
+	for _, id := range []string{`41`, `"41"`} {
+		var u Update
+		raw := `{"update_id":9,"stopped_message_generation":{"chat":{"id":7,"type":"private","first_name":"A"},"draft_id":` + id + `}}`
+		if err := json.Unmarshal([]byte(raw), &u); err != nil {
+			t.Fatalf("%s: %v", id, err)
+		}
+		if s := u.StoppedMessageGeneration; s == nil || s.DraftID != 41 || s.Chat.ID != 7 {
+			t.Fatalf("%s: %+v", id, s)
+		}
+	}
+	var s MessageGenerationStopped
+	if err := json.Unmarshal([]byte(`{"chat":{"id":7,"type":"private"},"draft_id":"x"}`), &s); err == nil {
+		t.Fatal("a draft_id that is no number decoded")
+	}
+}

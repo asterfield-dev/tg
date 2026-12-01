@@ -13,6 +13,52 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 Use this section for changes that are merged but not released yet.
 
+## v0.4.0-alpha.4 - 2026-12-01
+
+Bot API 10.5: a bot changes its own settings, and getMe says all of them,
+every username of the bot included. `BotAPI` is now `"10.5"`. Nothing that
+compiled before stops compiling.
+
+### Added
+
+- **`SetMySettings`** changes what only BotFather could: inline mode, its
+  placeholder and location, the share of chosen inline results reported,
+  privacy mode, joining groups, business, managing bots, guest and join
+  request queries, topics in private chats and their sidebar, talking to
+  other bots, and `CallbackQueryMode` (`default`, `auto`, `inline`): whether a
+  press under the bot's own message comes with `Message` or with
+  `InlineMessageID`. A nil field stays as it is. Settings with nothing to
+  change, an unknown mode and a feedback share other than 0, 1, 10, 100 or
+  1000 are refused before sending. A server older than 10.5 answers "method
+  not found"; Preflight cannot probe it, since an empty call succeeds.
+- **`Me` is the Bot API's `BotFullInfo`.** It gains `ActiveUsernames`,
+  `CanJoinGroups`, `CanReadAllGroupMessages`, `SupportsInlineQueries`,
+  `InlineQueryPlaceholder`, `NeedsInlineQueryLocation`,
+  `CanConnectToBusiness`, `HasMainWebApp`, `HasTopicsEnabled`,
+  `AllowsUsersToCreateTopics`, `HasTopicSidebar`, `CanManageBots` and
+  `SupportsJoinRequestQueries`. `Me.Answers` says whether a username, with or
+  without "@", is any of the bot's in any case: a command in a group names
+  the one it was typed with, and a link to a bot's second username brings
+  `/start@<second username>`. `ActiveUsernames`, `InlineQueryPlaceholder`,
+  `NeedsInlineQueryLocation` and `HasTopicSidebar` come from a 10.5 server
+  only; on an older one `Answers` knows `Username` alone. The required fields
+  are now always marshaled.
+
+### Fixed
+
+- **A Stop pressed on a draft no longer fails the whole batch of updates on
+  a 10.4 server.** That server sends `draft_id` in
+  `stopped_message_generation` as a string, and decoding it into
+  `DraftID int64` failed. Both a string and a number now decode; 10.5 sends a
+  number. No bot names this update yet, so none was hit.
+
+### Not modeled
+
+`WriteAccessAllowed.inviter` (users the owner invites with
+`t.me/botinvite/<username>`), `blocks` in expandable block quotations of
+rich messages, and the `resale` and `offer` origins of unique gifts are
+reachable through `Call` and `Message.Raw`.
+
 ## v0.4.0-alpha.3 - 2026-12-01
 
 ### Added

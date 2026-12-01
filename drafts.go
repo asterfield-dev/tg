@@ -3,6 +3,7 @@ package tg
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 )
 
@@ -88,4 +89,29 @@ type MessageGenerationStopped struct {
 	// ThreadID is the topic of the private chat; zero for the chat itself.
 	ThreadID int   `json:"message_thread_id,omitempty"`
 	DraftID  int64 `json:"draft_id"`
+}
+
+// UnmarshalJSON reads draft_id as a number or as a string of digits: a 10.4
+// server sends a string, 10.5 a number. Decoding the string into DraftID
+// failed, and with it the whole batch of updates that held the press.
+func (s *MessageGenerationStopped) UnmarshalJSON(data []byte) error {
+	type plain MessageGenerationStopped
+	var v struct {
+		*plain
+		DraftID json.Number `json:"draft_id"`
+	}
+	v.plain = (*plain)(s)
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	if v.DraftID == "" {
+		s.DraftID = 0
+		return nil
+	}
+	id, err := v.DraftID.Int64()
+	if err != nil {
+		return fmt.Errorf("stopped_message_generation: draft_id %q: %w", v.DraftID, err)
+	}
+	s.DraftID = id
+	return nil
 }

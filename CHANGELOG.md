@@ -13,6 +13,8 @@ See [`docs/versioning.md`](docs/versioning.md) for what the numbers mean and
 
 Use this section for changes that are merged but not released yet.
 
+## v0.4.0-alpha.3 - 2026-12-01
+
 ### Added
 
 - **Buttons that open inline mode in another chat.** `InlineKeyboardButton`

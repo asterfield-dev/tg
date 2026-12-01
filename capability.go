@@ -41,6 +41,8 @@ import (
 // not specified", and answerWidgetQuery asks for query 0 the way
 // answerCallbackQuery does. editSharedWidgetData is left
 // out: it hands widget 0 and an empty public_data straight to TDLib.
+// setMySettings (10.5) has no required parameter and is left out too: on an
+// empty body it sends TDLib an empty list of settings.
 var probeSafe = map[string]bool{
 	"answerCallbackQuery":             true,
 	"answerInlineQuery":               true,

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package tg
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"slices"
+	"strings"
+)
 
 // The struct tags mirror Telegram's own required/optional split: a field the
 // API always sends is always marshaled, an optional one only when set. That
@@ -602,11 +606,46 @@ type BotCommandScope struct {
 	LanguageCode string `json:"-"`
 }
 
+// Me is the bot itself, as getMe returns it: the Bot API's BotFullInfo, a
+// User with the bot's settings. The settings are those [Client.SetMySettings]
+// changes. ActiveUsernames, InlineQueryPlaceholder, NeedsInlineQueryLocation
+// and HasTopicSidebar come from a 10.5 server; an older one leaves them zero.
 type Me struct {
 	ID        int64  `json:"id"`
 	IsBot     bool   `json:"is_bot"`
 	FirstName string `json:"first_name"`
 	Username  string `json:"username,omitempty"`
-	// SupportsGuestQueries is true while Guest Mode is on in BotFather.
-	SupportsGuestQueries bool `json:"supports_guest_queries,omitempty"`
+	// ActiveUsernames are all the usernames the bot answers to: Username and
+	// the collectible ones added to it.
+	ActiveUsernames         []string `json:"active_usernames,omitempty"`
+	CanJoinGroups           bool     `json:"can_join_groups"`
+	CanReadAllGroupMessages bool     `json:"can_read_all_group_messages"`
+	// SupportsGuestQueries is true while Guest Mode is on.
+	SupportsGuestQueries     bool   `json:"supports_guest_queries"`
+	SupportsInlineQueries    bool   `json:"supports_inline_queries"`
+	InlineQueryPlaceholder   string `json:"inline_query_placeholder,omitempty"`
+	NeedsInlineQueryLocation bool   `json:"needs_inline_query_location"`
+	CanConnectToBusiness     bool   `json:"can_connect_to_business"`
+	HasMainWebApp            bool   `json:"has_main_web_app"`
+	// HasTopicsEnabled is forum topics in private chats with the bot.
+	HasTopicsEnabled           bool `json:"has_topics_enabled"`
+	AllowsUsersToCreateTopics  bool `json:"allows_users_to_create_topics"`
+	HasTopicSidebar            bool `json:"has_topic_sidebar"`
+	CanManageBots              bool `json:"can_manage_bots"`
+	SupportsJoinRequestQueries bool `json:"supports_join_request_queries"`
+}
+
+// Answers reports whether username, with or without "@", is one of the bot's:
+// Username or one of ActiveUsernames, in any case. A command in a group names
+// the username it was typed with, /start@second_name from a link to the
+// bot's second username included.
+func (m Me) Answers(username string) bool {
+	username = strings.TrimPrefix(username, "@")
+	if username == "" {
+		return false
+	}
+	if strings.EqualFold(username, m.Username) {
+		return true
+	}
+	return slices.ContainsFunc(m.ActiveUsernames, func(u string) bool { return strings.EqualFold(u, username) })
 }
